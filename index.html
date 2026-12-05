@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#102c39" />
+<title>チェッカー｜ノリコ王国 遊戯室・対戦AI試作 v0.2</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#20313b;--navy:#15323e;--teal:#1f7280;--teal2:#31929b;--gold:#e2b965;--paper:#f6f7f4;--soft:#e5edea;--line:#dbe3e1;--red:#b9544d;--blue:#327ea0}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e5f0ed,#f8f9f7 290px);min-height:100vh}main{max-width:560px;margin:auto;padding:0 12px 34px}header{background:var(--navy);color:white;padding:22px max(18px,env(safe-area-inset-left));margin:0 -12px 14px;border-radius:0 0 20px 20px;box-shadow:0 8px 22px #102b3930}.eyebrow{font-size:11px;letter-spacing:.16em;color:#b6d2d1;margin:0 0 7px}.headerline{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-family:ui-serif,Georgia,"Yu Mincho",serif;font-size:clamp(24px,6.5vw,33px);letter-spacing:.06em;margin:0}.en{font-size:12px;color:#c7dcda;font-weight:400;letter-spacing:.04em}.pill{display:inline-block;font-size:11px;font-weight:700;color:#193845;background:var(--gold);padding:6px 9px;border-radius:99px;white-space:nowrap}.subtitle{color:#bad0d0;font-size:12px;line-height:1.6;margin:9px 0 0}.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px;box-shadow:0 3px 13px #27403d0a}.scores{display:grid;grid-template-columns:1fr 1fr;gap:9px}.player{padding:10px;border:1px solid #e2e8e6;border-radius:12px;background:#fafbfa}.player.current{border:2px solid var(--teal);padding:9px;background:#e9f5f3}.p-line{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}.chip{width:17px;height:17px;border-radius:50%;display:inline-block;box-shadow:inset -2px -3px 0 #0002,inset 1px 2px 0 #fff5}.chip.P{background:var(--blue)}.chip.E{background:var(--red)}.count{display:block;font-variant-numeric:tabular-nums;font-size:12px;color:#516570;margin:6px 0 0}.status{background:#edf5f2;color:#1b5965;border-radius:11px;padding:11px 12px;margin:11px 0 0;min-height:43px;font-size:14px;font-weight:700;line-height:1.6}.status.warn{background:#fff4dd;color:#815d1e}.board-container{max-width:452px;margin:auto}.board-layout{display:grid;grid-template-columns:18px minmax(0,1fr);gap:5px}.rank-labels{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));align-items:center;justify-items:center;color:#658087;font-size:11px;font-weight:700}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);background:#e4ece8;border:5px solid #244753;border-radius:10px;box-shadow:0 4px 13px #162c3029;overflow:hidden}.sq{appearance:none;min-width:0;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;border:0;border-radius:0;padding:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}.sq.light{background:#e4e8df}.sq.dark{background:#93b5ac}.sq:focus-visible{outline:3px solid #e1b45c;outline-offset:-3px;z-index:3}.sq.last:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #ddba6d99;pointer-events:none}.sq.selected:after{content:"";position:absolute;inset:2px;border:3px solid #ffd473;border-radius:8px;box-shadow:inset 0 0 0 2px #69451855;pointer-events:none}.sq.target:before{content:"";width:31%;height:31%;border-radius:50%;background:#e4f4d8;box-shadow:0 0 0 3px #2c886099;position:absolute;z-index:1}.sq.target.jump:before{width:55%;height:55%;background:#ffda85aa;box-shadow:0 0 0 3px #b97b20}.piece{z-index:2;width:76%;height:76%;max-width:52px;max-height:52px;border-radius:50%;display:grid;place-items:center;font-size:clamp(10px,2.5vw,15px);font-weight:800;color:white;box-shadow:inset 0 2px 2px #fff7,inset 0 -5px 0 #0002,0 3px 4px #152e3344;line-height:1}.piece.P{background:radial-gradient(circle at 35% 25%,#65b7ce,#246f91 70%)}.piece.E{background:radial-gradient(circle at 35% 25%,#db8279,#a94742 72%)}.piece.captured{opacity:.45;filter:grayscale(.2);text-decoration:line-through}.files{display:grid;grid-template-columns:repeat(6,1fr);padding-left:23px;color:#648089;font-size:11px;font-weight:700;text-align:center;margin-top:5px}.legend{font-size:11px;color:#647b7e;line-height:1.7;text-align:center;margin:11px 0 0}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{appearance:none;border-radius:11px;padding:11px 13px;border:1px solid var(--teal);background:var(--teal);color:white;min-height:43px;font-weight:700;font-size:13px;flex:1;cursor:pointer;touch-action:manipulation}.btn:disabled{opacity:.4;cursor:default}.btn.secondary{color:var(--teal);background:white}.btn.accent{background:#bc8836;border-color:#bc8836;color:#fff}.btn.tertiary{color:#65747a;background:#f4f6f5;border-color:#d6e0dc}.muted{font-size:12px;color:#5e7578;line-height:1.6}.row{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}h2{font-size:15px;margin:0 0 10px}.history{font-size:12px;color:#475d63;max-height:155px;overflow:auto;line-height:1.9}.history>div{padding:3px 6px;border-bottom:1px solid #eef1ef}.history b{color:#1b6676}label{font-size:13px;color:#344b52;line-height:1.65}.controls{display:flex;flex-direction:column;gap:9px}.controls .item{display:flex;align-items:center;justify-content:space-between;gap:12px}.controls select,.controls input[type=checkbox]{accent-color:var(--teal)}select{font:inherit;font-size:13px;max-width:100%;border:1px solid #cad7d4;background:white;border-radius:8px;color:#263c44;padding:7px}.setting-note{font-size:11px;color:#657a7d;margin:5px 0 0;line-height:1.65}.note{background:#fff9ec;border-left:3px solid #d6ad5c;border-radius:7px;padding:10px;font-size:12px;line-height:1.75;color:#65502a}.test-box{background:#f4f8f7;border:1px solid #e4ece9;border-radius:12px;padding:11px;margin-top:9px}.test-help{font-size:12px;line-height:1.7;color:#506c72;margin:7px 0 0}details{border-top:1px solid #e9eeeb;padding-top:12px;margin-top:10px}summary{cursor:pointer;font-size:14px;color:#1b6471;font-weight:700;list-style-position:outside;margin-left:12px}details p{font-size:12px;line-height:1.8;color:#4c626a}details ul{padding-left:22px;color:#4c626a;font-size:12px;line-height:1.8}footer{font-size:11px;color:#6b8186;line-height:1.7;text-align:center;padding:10px 5px 15px}.hidden{display:none!important}@media(min-width:580px){main{padding:0 20px 35px}header{margin:0 -20px 18px}}@media(max-width:345px){.panel{padding:10px}.board{border-width:3px}.board-layout{grid-template-columns:14px minmax(0,1fr);gap:3px}.files{padding-left:18px}.player{padding:7px}.player.current{padding:6px}.p-line{font-size:12px}.btn{font-size:12px;padding:9px 7px}}
+</style>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">NORIKO KINGDOM · BOARD GAME LAB</p><div class="headerline"><div><h1>チェッカー <span class="en">Checkers</span></h1></div><span class="pill">AI対戦 v0.2</span></div><p class="subtitle">『幻想水滸伝V』のエグバートのゲームを参考にした非公式・対戦AI試作版。青でプレイして赤のAIと勝負しよう。</p></header>
+<section class="panel">
+ <div class="scores"><div class="player" id="cardP"><div class="p-line"><span class="chip P"></span>青・プレイヤー</div><span class="count" id="countP">6枚 / 捕獲0枚</span></div><div class="player" id="cardE"><div class="p-line"><span class="chip E"></span><span id="enemyLabel">赤・チャッピーAI</span></div><span class="count" id="countE">6枚 / 捕獲0枚</span></div></div>
+ <div class="status" id="status" role="status" aria-live="polite">読み込み中…</div>
+</section>
+<section class="panel">
+ <div class="board-container"><div class="board-layout"><div class="rank-labels"><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div><div class="board" id="board" aria-label="6×6のチェッカー盤"></div></div><div class="files"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span></div></div>
+ <p class="legend">🟡 選択した駒　🟢 通常の移動先　🟠 ジャンプの着地点</p>
+ <div class="actions"><button class="btn accent hidden" id="finish" type="button">ここで1手を終える</button><button class="btn tertiary hidden" id="cancelJump" type="button">ジャンプを取消</button></div>
+ <div class="controls" style="margin-top:12px"><div class="item"><label for="playMode"><strong>遊び方</strong></label><select id="playMode"><option value="ai">AIと対戦（青が自分）</option><option value="manual">2人で操作・ルール検証</option></select></div><p class="setting-note" id="modeHelp">赤はAIが自動で動かします。1手戻すと、自分の直前の手からやり直せます。</p></div>
+ <div class="actions"><button class="btn" id="new" type="button">新しい対局</button><button class="btn secondary" id="undo" type="button">1手戻す</button></div>
+ <p class="muted" id="lastMove">まず青の駒をタップしてね。赤はAIが担当するよ。</p>
+</section>
+<section class="panel"><h2>棋譜</h2><div class="history" id="history">まだ着手はありません。</div></section>
+<section class="panel">
+ <h2>検証用の局面</h2>
+ <p class="muted" style="margin:0 0 8px">原作の未確認ルールを試すための、人工的な配置です。原作の実戦譜ではありません。</p>
+ <div class="test-box"><label for="preset">テスト局面を選択</label><div class="row" style="margin-top:6px"><select id="preset" style="flex:1;min-width:190px"><option value="initial">原作初期配置</option><option value="capture">C-01 捕獲できるときの通常移動</option><option value="combo">C-02 連続ジャンプ</option><option value="return">C-06 捕獲付きで出発地点に戻る</option><option value="return0">C-06 捕獲なしで戻る（禁止）</option></select><button class="btn secondary" id="loadPreset" type="button" style="flex:0 0 auto">配置する</button></div><p class="test-help" id="presetHelp">最初は青の a1→c3（味方b2を飛び越え）を試そう。</p></div>
+</section>
+<section class="panel"><details id="settings"><summary>未確定ルールを切り替える（検証用）</summary><p>原作で確定していない項目です。切替時は安全のため対局を最初からやり直します。これらは原作の正解を意味しません。</p><div class="controls">
+ <div class="item"><label for="forceCapture">C-01 捕獲できるなら通常移動禁止</label><input id="forceCapture" type="checkbox"></div>
+ <div class="item"><label for="forceContinue">C-02 連続ジャンプを最後まで続ける</label><input id="forceContinue" type="checkbox"></div>
+ <div class="item"><label for="delayRemoval">C-03 捕獲駒を1手の終了まで盤上に残す</label><input id="delayRemoval" type="checkbox"></div>
+ </div><p class="setting-note">初期設定：3項目ともOFF。捕獲義務ONは「同じ1手で捕獲できる経路がある場合」を判定。捕獲駒を残す設定では、捕獲済みの駒を再び飛び越えることはできない仮ルールです。</p></details></section>
+<section class="panel"><details><summary>遊び方と注意点</summary><ul><li>初期設定は<strong>AIと対戦</strong>。青を操作すると赤のAIが自動で動きます。検証用に2人操作モードにも切り替えられます。</li><li>選びたい駒をタップし、光った移動先をタップします。</li><li>斜め隣の空きマスへ移動できます。敵・味方の駒を斜めに飛び越せます。</li><li>敵の駒だけを捕獲します。味方の駒を飛び越えても捕獲しません。</li><li>続けてジャンプ可能な場合、「ここで1手を終える」で確定できます。設定によっては続行必須です。</li><li>同じ駒を前の着手の出発地点に戻すことはできません。</li><li>連続ジャンプで今回の出発地点に戻るのは、敵を1枚以上捕獲した場合のみ許可します。</li><li>残り1枚または手詰まりで終局します。細部の優先順位と同数時の引き分けは暫定です。</li><li>「1手戻す」は試作専用の無制限操作。AI対戦では直前の自分の手とAIの応手をまとめて戻します。原作のEasy5回／Hard3回は未再現です。</li><li>自動保存は対応ブラウザに限ります。サイトデータやファイルを消すと記録が消える場合があります。</li></ul><p class="note">原作の不明点を、一般的なチェッカーのルールで断定していません。原作画像・音声・攻略本文は収録していません。</p></details></section>
+<footer>ノリコ王国 遊戯室 · 非公式ファン制作 · 既存サンドとは別の試作ページ</footer>
+</main>
+<script>
+'use strict';
+(()=>{
+const N=6, STORE='noriko-kingdom-checkers-test-v02', DIRS=[[1,1],[1,-1],[-1,1],[-1,-1]], byId=id=>document.getElementById(id);
+const pos=(x,y)=>y*N+x, xy=p=>[p%N,Math.floor(p/N)], inside=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+const name=p=>{const [x,y]=xy(p);return 'abcdef'[x]+(y+1)};
+const other=side=>side==='P'?'E':'P';
+const deep=obj=>JSON.parse(JSON.stringify(obj));
+const defaultRules=()=>({forceCapture:false,forceContinue:false,delayRemoval:false});
+let rules=defaultRules(), game, pending=null, selected=null, undoStack=[], activePreset='initial',playMode='ai',aiBusy=false,aiEpoch=0;
+function makeState(preset='initial'){
+  const b=Array(36).fill(null), pieces={};let uid=1;
+  function add(side,coord){const p=idx(coord); const id=side+uid++;pieces[id]={id,side,lastFrom:null};b[p]=id;}
+  const cases={
+    initial:{P:['a1','c1','e1','b2','d2','f2'],E:['a5','c5','e5','b6','d6','f6']},
+    capture:{P:['c3','e1','f2'],E:['b4','e5','f6']},
+    combo:{P:['a1','e1','f2'],E:['b2','d4','a5','f6']},
+    return:{P:['c1','d4','b4','b2'],E:['d2','a5','f6']},
+    return0:{P:['c1','d4','b4','b2','d2'],E:['a5','f6','e5']}
+  };
+  let layout=cases[preset]||cases.initial;
+  for(let side of ['P','E'])for(let coord of layout[side])add(side,coord);
+  return {board:b,pieces,initialCounts:{P:layout.P.length,E:layout.E.length},turn:'P',log:[],last:null,done:false,winner:null,preset};
+}
+function idx(a){const x='abcdef'.indexOf(a[0]), y=Number(a.slice(1))-1;if(!inside(x,y))throw Error('Invalid coordinate '+a);return pos(x,y)}
+function where(b,id){return b.indexOf(id)}
+function neighbours(p,dist){const [x,y]=xy(p);return DIRS.map(([dx,dy])=>[x+dx*dist,y+dy*dist]).filter(([xx,yy])=>inside(xx,yy)).map(([xx,yy])=>pos(xx,yy))}
+function steps(b,p,lastFrom){const [x,y]=xy(p);return DIRS.map(([dx,dy])=>[x+dx,y+dy]).filter(([a,c])=>inside(a,c)).map(([a,c])=>pos(a,c)).filter(to=>!b[to]&&to!==lastFrom)}
+function signature(c){return c.board.map(v=>v||'.').join(',')+'|'+c.captured.join(',')}
+function chainStart(b,id,p,prevFrom){const c={board:b.slice(),id,origin:p,at:p,prevFrom:prevFrom??null,path:[p],captured:[],capturedCells:[],visited:[]};c.visited=[signature(c)];return c}
+function rawHops(c){
+  const [x,y]=xy(c.at),opts=[];
+  for(const [dx,dy] of DIRS){const mx=x+dx,my=y+dy,tx=x+2*dx,ty=y+2*dy;if(!inside(mx,my)||!inside(tx,ty))continue;
+    const mid=pos(mx,my),to=pos(tx,ty),over=c.board[mid];if(!over||c.board[to])continue;
+    const enemy=over[0]!==c.id[0];if(enemy&&c.captured.includes(over))continue; // deferred captures cannot be taken twice
+    const child=deep(c);child.board[c.at]=null;child.board[to]=c.id;child.at=to;child.path.push(to);
+    if(enemy){child.captured.push(over);child.capturedCells.push(mid);if(!rules.delayRemoval)child.board[mid]=null;}
+    const key=signature(child);if(child.visited.includes(key))continue;child.visited.push(key);
+    opts.push({to,mid,enemy,child});
+  }
+  return opts;
+}
+function endOk(c,requireCapture){
+  if(c.path.length<2)return false;
+  if(c.prevFrom===c.at)return false;
+  if(c.origin===c.at&&c.captured.length===0)return false;
+  if(requireCapture&&c.captured.length===0)return false;
+  return true;
+}
+// Every search branch carries its own visited positions. This prevents loops of friendly-piece jumps.
+function canComplete(c,requireCapture){
+  const hops=rawHops(c);
+  if(endOk(c,requireCapture)&&!rules.forceContinue)return true;
+  let found=false;
+  for(const h of hops){if(canComplete(h.child,requireCapture)){found=true;break;}}
+  return found || (endOk(c,requireCapture)&&rules.forceContinue);
+}
+// Capturing route means one or more enemy jumps may follow, possibly after jumping allies.
+function canCaptureViaJumps(c){
+  for(const h of rawHops(c)){if(h.enemy)return true;if(canCaptureViaJumps(h.child))return true;}
+  return false;
+}
+function anyCapture(side,b=game.board,pcs=game.pieces){
+  for(const id of b){if(!id||id[0]!==side)continue;
+    const p=where(b,id);if(canCaptureViaJumps(chainStart(b,id,p,pcs[id]?.lastFrom)))return true;
+  }
+  return false;
+}
+function candidateMoves(b,id,pcs,requireCapture){
+  const p=where(b,id),c=chainStart(b,id,p,pcs[id].lastFrom);
+  const stepMoves=requireCapture?[]:steps(b,p,pcs[id].lastFrom).map(to=>({type:'step',to}));
+  const jumps=rawHops(c).filter(h=>canComplete(h.child,requireCapture)).map(h=>({type:'jump',to:h.to,child:h.child}));
+  return [...stepMoves,...jumps];
+}
+function hasLegal(side,s){const required=rules.forceCapture&&anyCapture(side,s.board,s.pieces);for(const id of s.board){if(id&&id[0]===side&&candidateMoves(s.board,id,s.pieces,required).length)return true;}return false;}
+function currentMoves(){
+  if(game.done)return [];
+  if(pending){const required=pending.mustCapture;return rawHops(pending.chain).filter(h=>canComplete(h.child,required)).map(h=>({type:'jump',to:h.to,child:h.child}));}
+  if(!selected)return [];
+  const required=rules.forceCapture&&anyCapture(game.turn);
+  return candidateMoves(game.board,selected,game.pieces,required);
+}
+function counts(s=game){return {P:s.board.filter(id=>id&&id[0]==='P').length,E:s.board.filter(id=>id&&id[0]==='E').length}}
+function finishResult(s){
+  const c=counts(s), opp=other(s.turn);let winner=null,reason='';
+  // Prototype priority: no legal move first, then piece threshold. Both are unverified when simultaneous.
+  if(!hasLegal(s.turn,s)){winner=opp;reason='合法手なし（暫定判定）';}
+  else if(c.P<=1||c.E<=1){const base=s.initialCounts||{P:6,E:6},pTaken=base.E-c.E,eTaken=base.P-c.P;winner=pTaken===eTaken?'draw':pTaken>eTaken?'P':'E';reason='残り1枚・捕獲枚数比較（同数時は暫定引き分け）';}
+  if(winner){s.done=true;s.winner=winner;s.reason=reason;}
+}
+function commit(board,id,origin,path,captured,capturedCells){
+  if(playMode==='manual'||game.turn==='P')undoStack.push(deep(game));
+  const s=deep(game);
+  s.board=board.slice();s.pieces[id].lastFrom=origin;
+  const from=name(origin),to=name(path[path.length-1]);
+  s.last={side:game.turn,from:origin,to:path[path.length-1],capturedCells:capturedCells.slice()};
+  const hopText=path.map(name).join(' → '), cap=captured.length?`（${captured.length}枚捕獲：${capturedCells.map(name).join('、')}）`:'';
+  s.log.push({side:game.turn,text:hopText+cap,kind:path.length>2?'連続ジャンプ':path.length===2&&Math.abs(xy(origin)[0]-xy(path[1])[0])===2?'ジャンプ':'移動'});
+  s.turn=other(game.turn);s.done=false;s.winner=null;
+  game=s;selected=null;pending=null;finishResult(game);persist();render();scheduleAI();
+}
+function endJump(){if(!pending)return;const c=pending.chain;if(!endOk(c,pending.mustCapture))return;
+  const next=rawHops(c).filter(h=>canComplete(h.child,pending.mustCapture));
+  if(rules.forceContinue&&next.length)return;
+  const b=c.board.slice();if(rules.delayRemoval)for(const cell of c.capturedCells)b[cell]=null;
+  commit(b,c.id,c.origin,c.path,c.captured,c.capturedCells);
+}
+function playHop(child){pending.chain=child;selected=null;
+  const next=rawHops(child).filter(h=>canComplete(h.child,pending.mustCapture));
+  if(!next.length&&endOk(child,pending.mustCapture)){endJump();return;}
+  persist();render();
+}
+function onSquare(p){
+  if(game.done||aiBusy||(playMode==='ai'&&game.turn==='E'))return;
+  if(pending){const m=currentMoves().find(m=>m.to===p);if(m)playHop(m.child);return;}
+  const id=game.board[p];if(id&&id[0]===game.turn){selected=id;render();return;}
+  if(!selected)return;
+  const m=currentMoves().find(m=>m.to===p);if(!m){selected=null;render();return;}
+  const from=where(game.board,selected);
+  if(m.type==='step'){
+    const b=game.board.slice();b[from]=null;b[p]=selected;commit(b,selected,from,[from,p],[],[]);
+  }else{
+    const mustCapture=rules.forceCapture&&anyCapture(game.turn);
+    pending={chain:chainStart(game.board,selected,from,game.pieces[selected].lastFrom),mustCapture};
+    playHop(m.child);
+  }
+}
+function setStatus(msg,warn=false){byId('status').textContent=msg;byId('status').classList.toggle('warn',warn)}
+function render(){
+  const board=pending?pending.chain.board:game.board, choices=currentMoves(), allowed=new Map(choices.map(m=>[m.to,m]));
+  const activeId=pending?pending.chain.id:selected;const activeAt=pending?pending.chain.at:where(game.board,selected);
+  const el=byId('board');el.replaceChildren();
+  for(let y=5;y>=0;y--)for(let x=0;x<6;x++){
+    const i=pos(x,y),id=board[i],tile=document.createElement('button');tile.type='button';tile.className='sq '+((x+y)%2===0?'light':'dark');
+    const landing=allowed.get(i);if(landing)tile.classList.add('target',landing.type);
+    if(activeId&&activeAt===i)tile.classList.add('selected');
+    if(game.last&&!pending&&(game.last.from===i||game.last.to===i))tile.classList.add('last');
+    tile.setAttribute('aria-label',name(i)+(id?' '+(id[0]==='P'?'青':'赤')+'の駒':' 空き')+(landing?' 移動先':'') );
+    if(id){const pc=document.createElement('span');pc.className='piece '+id[0]+(pending&&pending.chain.captured.includes(id)?' captured':'');pc.textContent=id[0]==='P'?'青':'赤';tile.appendChild(pc);}
+    tile.addEventListener('click',()=>onSquare(i));el.appendChild(tile);
+  }
+  const c=counts();for(const side of ['P','E']){
+    byId('count'+side).textContent=c[side]+'枚 / 捕獲'+((game.initialCounts||{P:6,E:6})[other(side)]-c[other(side)])+'枚';
+    byId('card'+side).classList.toggle('current',!game.done&&game.turn===side);
+  }
+  if(game.done){setStatus((game.winner==='draw'?'引き分け（暫定）':game.winner==='P'?'青の勝ち！':'赤の勝ち！')+' · '+game.reason);}
+  else if(aiBusy){setStatus('🤖 チャッピーAIが次の一手を考えているよ…');}
+  else if(pending){const c=pending.chain,n=currentMoves(),endPermitted=endOk(c,pending.mustCapture)&&(!rules.forceContinue||n.length===0);
+    setStatus(`ジャンプ中：${name(c.origin)} → ${name(c.at)}（捕獲${c.captured.length}枚）。${n.length?'次の着地点を選ぶか、1手を確定しよう。':'1手を確定してね。'}`,!endPermitted);
+  }else if(selected){setStatus((game.turn==='P'?'青':'赤')+'：'+name(where(game.board,selected))+' から、光ったマスを選んでね。');}
+  else{setStatus(game.turn==='P'?'🔵 あなたの手番。青の駒を選ぼう。':playMode==='ai'?'🤖 チャッピーAIの手番。':'🔴 赤の手番。赤の駒を選ぼう。');}
+  const jump=!!pending;byId('finish').classList.toggle('hidden',!jump);byId('cancelJump').classList.toggle('hidden',!jump);
+  if(jump){const c=pending.chain;byId('finish').disabled=!endOk(c,pending.mustCapture)||(rules.forceContinue&&currentMoves().length>0);}
+  byId('undo').disabled=aiBusy||(!jump&&!undoStack.length);
+  byId('new').disabled=aiBusy;byId('loadPreset').disabled=aiBusy;byId('playMode').disabled=aiBusy;
+  byId('playMode').value=playMode;byId('enemyLabel').textContent=playMode==='ai'?'赤・チャッピーAI':'赤・エグバート役';
+  byId('modeHelp').textContent=playMode==='ai'?'赤はAIが自動で動きます。1手戻すと、自分の直前の手からやり直せます。':'青も赤も手動で動かせます。原作ルールの検証に使ってね。';
+  const last=game.last;byId('lastMove').textContent=jump?'移動中のジャンプは「取消」で元に戻せるよ。':last?'直前の手：'+name(last.from)+' → '+name(last.to)+(last.capturedCells.length?' ／ '+last.capturedCells.length+'枚捕獲':''):'最初は青の駒をタップしてね。赤はAIが担当するよ。';
+  const hist=byId('history');hist.replaceChildren();if(!game.log.length){hist.textContent='まだ着手はありません。';}else{
+    game.log.forEach((l,j)=>{const div=document.createElement('div');const b=document.createElement('b');b.textContent=(j+1)+'. '+(l.side==='P'?'🔵 青':playMode==='ai'?'🤖 AI':'🔴 赤')+'　';div.appendChild(b);div.appendChild(document.createTextNode(l.text));hist.appendChild(div)});
+  }
+  for(const setting of ['forceCapture','forceContinue','delayRemoval'])byId(setting).checked=!!rules[setting];
+  byId('preset').value=activePreset;
+  byId('presetHelp').textContent={
+    initial:'青の a1→c3（味方のb2を飛び越え）を試そう。赤の番も自分で操作。',
+    capture:'青の c3→a5 は敵b4を捕獲。c3→d4 は通常移動。C-01をON/OFFして違いを比べよう。',
+    combo:'青の a1→c3→e5 で敵を2枚捕獲。C-02をONにして途中終了できるか比較しよう。',
+    return:'青の c1→e3→c5→a3→c1。d2の赤を捕獲して出発地点へ戻る。',
+    return0:'青の c1→e3→c5→a3→c1。捕獲がないので出発地点では終了できない。'
+  }[activePreset];
+}
+// ---------- Self-contained starter AI (no network and no access to the Sand repo) ----------
+// Generate whole-turn moves, including optional jump chains. The search budget limits
+// AI thinking time only; human moves remain governed by the full rule engine above.
+function aiPlans(s,side,limit=180){
+  const plans=[],required=rules.forceCapture&&anyCapture(side,s.board,s.pieces);
+  const seen=new Set();let nodes=0;
+  function offer(id,from,c){
+    if(!endOk(c,required))return;
+    const final=c.board.slice();if(rules.delayRemoval)for(const cell of c.capturedCells)final[cell]=null;
+    const key=id+'|'+final.join(',')+'|'+c.captured.join(',');
+    if(seen.has(key))return;seen.add(key);
+    plans.push({id,origin:from,board:final,path:c.path.slice(),captured:c.captured.slice(),capturedCells:c.capturedCells.slice()});
+  }
+  for(const id of s.board){
+    if(!id||id[0]!==side||plans.length>=limit)continue;
+    const from=where(s.board,id),prev=s.pieces[id]?.lastFrom;
+    if(!required)for(const to of steps(s.board,from,prev)){
+      if(plans.length>=limit)break;
+      const b=s.board.slice();b[from]=null;b[to]=id;
+      plans.push({id,origin:from,board:b,path:[from,to],captured:[],capturedCells:[]});
+    }
+    const root=chainStart(s.board,id,from,prev);
+    function walk(c,depth){
+      if(plans.length>=limit||nodes++>3000||depth>=11)return;
+      const hops=rawHops(c);
+      if(!rules.forceContinue)offer(id,from,c);
+      if(!hops.length&&rules.forceContinue)offer(id,from,c);
+      for(const h of hops){if(plans.length>=limit||nodes>3000)break;walk(h.child,depth+1)}
+    }
+    walk(root,0);
+  }
+  return plans;
+}
+function simulated(s,move,side){
+  const t={...s,board:move.board.slice(),pieces:deep(s.pieces),turn:other(side)};
+  t.pieces[move.id].lastFrom=move.origin;
+  return t;
+}
+function planScore(s,plan){
+  // Score immediate captures and useful piece positioning; defend against traps.
+  const newPos=plan.path[plan.path.length-1], [x,y]=xy(newPos),[ox,oy]=xy(plan.origin);
+  const center=2.5-Math.abs(x-2.5),advance=oy-y;
+  return plan.captured.length*145+center*4+advance*1.5+(Math.random()-.5)*6;
+}
+function chooseAIPlan(s){
+  const moves=aiPlans(s,'E',210);if(!moves.length)return null;
+  // First sort inexpensively, then analyze human counterplay for the best options.
+  const ranked=moves.map(m=>({m,base:planScore(s,m)})).sort((a,b)=>b.base-a.base);
+  const short=ranked.slice(0,Math.min(13,ranked.length));
+  let best=-Infinity,choice=null;
+  for(const {m,base} of short){
+    const next=simulated(s,m,'E');
+    const responses=aiPlans(next,'P',120);
+    let worst=0;
+    for(const reply of responses)worst=Math.max(worst,reply.captured.length);
+    const score=base-worst*118;
+    if(score>best){best=score;choice=m;}
+  }
+  // A tactical blunder may be worth avoiding even if it is outside the
+  // top 13 immediate-score moves; evaluate a small random set of alternatives.
+  if(ranked.length>short.length){
+    const extras=ranked.slice(short.length).sort(()=>Math.random()-.5).slice(0,5);
+    for(const {m,base} of extras){
+      const responses=aiPlans(simulated(s,m,'E'),'P',120);let worst=0;
+      for(const r of responses)worst=Math.max(worst,r.captured.length);
+      const score=base-worst*118;
+      if(score>best){best=score;choice=m;}
+    }
+  }
+  return choice||ranked[0].m;
+}
+function scheduleAI(){
+  if(playMode!=='ai'||game.done||game.turn!=='E'||pending||aiBusy)return;
+  aiBusy=true;const epoch=++aiEpoch;render();
+  setTimeout(()=>{
+    if(epoch!==aiEpoch)return;
+    try{
+      const plan=chooseAIPlan(game);
+      // Keep pending false and commit without making an AI-only undo snapshot.
+      aiBusy=false;
+      if(plan)commit(plan.board,plan.id,plan.origin,plan.path,plan.captured,plan.capturedCells);
+      else{finishResult(game);persist();render();}
+    }catch(err){aiBusy=false;console.error('Checkers AI',err);setStatus('AIで問題が発生しました。手動モードで続行するか、対局を再開してね。',true);}
+  },330);
+}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify({game,undoStack,rules,activePreset,playMode}))}catch(e){/* file previews may disable storage */}}
+function restore(){try{const data=JSON.parse(localStorage.getItem(STORE));if(!data||!data.game||!Array.isArray(data.game.board)||data.game.board.length!==36)return false;
+  game=data.game;rules={...defaultRules(),...data.rules};undoStack=Array.isArray(data.undoStack)?data.undoStack:[];activePreset=data.activePreset||game.preset||'initial';playMode=data.playMode==='manual'?'manual':'ai';return true;
+}catch(e){return false}}
+function reset(preset='initial'){++aiEpoch;aiBusy=false;game=makeState(preset);activePreset=preset;pending=null;selected=null;undoStack=[];persist();render();scheduleAI();}
+function askReplace(){return pending||game.log.length?confirm('現在の対局を終了して新しい配置を読み込みますか？'):true}
+byId('new').addEventListener('click',()=>{if(askReplace())reset('initial')});
+byId('loadPreset').addEventListener('click',()=>{if(!askReplace()){byId('preset').value=activePreset;return;}const p=byId('preset').value;if(p!=='initial')playMode='manual';reset(p);});
+byId('preset').addEventListener('change',()=>{const choice=byId('preset').value;const help={initial:'原作初期配置',capture:'捕獲義務',combo:'連続ジャンプ',return:'捕獲付き帰還',return0:'捕獲なし帰還'};byId('presetHelp').textContent=help[choice]+'を「配置する」で読み込みます。'});
+byId('finish').addEventListener('click',endJump);
+byId('cancelJump').addEventListener('click',()=>{pending=null;selected=null;render()});
+byId('undo').addEventListener('click',()=>{if(aiBusy)return;if(pending){pending=null;selected=null;render();return;}if(!undoStack.length)return;game=undoStack.pop();selected=null;persist();render();});
+byId('playMode').addEventListener('change',()=>{const next=byId('playMode').value;if(next===playMode)return;if(!askReplace()){byId('playMode').value=playMode;return;}playMode=next;reset('initial');});
+for(const ruleName of ['forceCapture','forceContinue','delayRemoval'])byId(ruleName).addEventListener('change',e=>{
+  const checked=e.target.checked;if(!askReplace()){e.target.checked=rules[ruleName];return;}
+  rules[ruleName]=checked;reset(activePreset);
+});
+if(!restore())reset();else {render();scheduleAI();}
+// Test-only read access to the pure move engine; no network calls or mutation of the Sand project.
+window.CheckersPrototypeTest={makeState,idx,name,counts,chainStart,rawHops,canComplete,anyCapture,candidateMoves,hasLegal,get game(){return game},get pending(){return pending},setTestState(s){game=deep(s);pending=null;selected=null;undoStack=[];render()},setRules(o){rules={...defaultRules(),...o};pending=null;selected=null;render()},getAIPlans(side){return aiPlans(game,side)},getMode(){return playMode},getRules(){return {...rules}}};
+})();
+</script>
+</body>
+</html>
